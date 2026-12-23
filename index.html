@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UniZampa Beta v0.7 — Anteprima per Smartphone</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#3b6e5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="UniZampa" />
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --ink: #242926;
+      --muted: #5b635e;
+      --sage: #3b6e5c;
+      --sage-soft: #e9f0ed;
+      --line: #d9dfd9;
+      --warn-bg: #fbf5e6;
+      --warn-line: #e4d19c;
+      --warn-ink: #6e5109;
+      --err-bg: #fdf1f1;
+      --err-line: #e8b8b8;
+      --err-ink: #8a2424;
+      --link: #295c7a;
+      --ok-bg: #edf5ef;
+      --ok-ink: #275b3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 32px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .soft-tag {
+      background: var(--sage-soft);
+      color: var(--sage);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (min-width: 680px) {
+      nav { grid-template-columns: repeat(4, 1fr); }
+    }
+    button.nav-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    button.nav-btn.active {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    main { padding: 16px; }
+    .stack { display: grid; gap: 16px; }
+    @media (min-width: 820px) {
+      .two-col { display: grid; gap: 16px; grid-template-columns: 1fr 1.15fr; align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.18rem; }
+    .help { color: var(--muted); font-size: 0.92rem; margin: 0 0 10px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 5px;
+      padding: 11px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fcfcfb;
+      border: 1px solid #c9d1cb;
+      border-radius: 10px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid var(--sage-soft);
+      border-color: var(--sage);
+    }
+    .section-divider {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #faf9f6;
+      border: 1px solid var(--line);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+    }
+    .meter-box {
+      background: var(--sage-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+    }
+    .meter-track {
+      height: 12px;
+      background: #d5e2dc;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--sage);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .social-link {
+      display: inline-block;
+      margin: 6px 6px 0 0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--link);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .contact-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #faf9f6;
+      border: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+    .contract-scroll {
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #c9d1cb;
+      background: #faf9f6;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+    .contract-scroll p { margin: 0 0 8px; }
+    .notice-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn-ink);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+    .notice-ok {
+      background: var(--ok-bg);
+      border: 1px solid #b8d8c2;
+      color: var(--ok-ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .notice-err {
+      display: none;
+      background: var(--err-bg);
+      border: 1px solid var(--err-line);
+      color: var(--err-ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    button.btn-main {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--sage);
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    button.btn-soft {
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--sage);
+      background: var(--sage-soft);
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    button.btn-outline {
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .entry {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+    .entry:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .entry-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: center;
+    }
+    .type-tag {
+      background: var(--sage-soft);
+      color: var(--sage);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .status-alert {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .status-check {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .status-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .mention { color: var(--link); font-weight: 700; }
+    .reply-box {
+      margin-top: 8px;
+      padding-left: 12px;
+      border-left: 3px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .inline-form input {
+      flex: 1 1 180px;
+      margin-top: 0;
+      padding: 9px 11px;
+      font-size: 0.94rem;
+    }
+    .hidden { display: none; }
+    .grid-btns { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div>
+          <h1>🐾 UniZampa <span style="font-weight:400;font-size:0.95rem;color:var(--muted);">Beta</span></h1>
+          <div class="subtitle">Spazio semplice per volontarie e associazioni 🤍</div>
+        </div>
+        <span class="soft-tag">Versione di prova v0.7</span>
+      </div>
+      <nav aria-label="Sezioni principali">
+        <button class="nav-btn active" data-view="bacheca">🐾 Bacheca</button>
+        <button class="nav-btn" data-view="profili">🤍 Profili &amp; CV</button>
+        <button class="nav-btn" data-view="staffette">🚐 Staffette</button>
+        <button class="nav-btn" data-view="blacklist">🛡️ Blacklist</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. BACHECA -->
+    <section id="view-bacheca" class="two-col">
+      <div class="card">
+        <h2>Scrivi un avviso</h2>
+        <p class="help">Chiedi aiuto o confrontati con la rete senza perderti nelle chat.</p>
+        <form id="post-form">
+          <label for="post-author">Chi scrive</label>
+          <select id="post-author"></select>
+
+          <label for="post-type">Che tipo di richiesta è</label>
+          <select id="post-type">
+            <option value="Pre-affido">Controllo pre-affido</option>
+            <option value="Stallo">Stallo temporaneo</option>
+            <option value="Emergenza">Emergenza sul territorio</option>
+            <option value="Confronto">Domanda o confronto</option>
+            <option value="Adozione">Adozione</option>
+          </select>
+
+          <label for="post-area">Città o provincia</label>
+          <input id="post-area" placeholder="Es. Savona, Genova, Cosenza" required />
+
+          <label for="post-title">Riassunto breve</label>
+          <input id="post-title" placeholder="Es. Cerco volontaria per pre-affido" required />
+
+          <label for="post-body">Dettagli (usa @nome per citare qualcuno)</label>
+          <textarea id="post-body" rows="3" placeholder="Scrivi qui l'essenziale..."></textarea>
+
+          <button class="btn-main" type="submit">Pubblica avviso</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="entry-top">
+          <h2>Avvisi della rete</h2>
+          <select id="filter-type" style="width:auto;margin-top:0;padding:8px 10px;font-size:0.92rem;">
+            <option value="all">Tutti</option>
+            <option value="Pre-affido">Pre-affido</option>
+            <option value="Stallo">Stallo</option>
+            <option value="Emergenza">Emergenza</option>
+            <option value="Confronto">Confronto</option>
+            <option value="Adozione">Adozione</option>
+          </select>
+        </div>
+        <p class="help">Ogni avviso mostra i social pubblici di chi scrive per una verifica rapida.</p>
+        <div id="posts-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. PROFILI E CV -->
+    <section id="view-profili" class="two-col hidden">
+      <div class="card">
+        <h2>Crea o aggiorna il tuo profilo</h2>
+        <p class="help">Più completi il CV con storie reali, più la rete si fida e potrà sostenerti.</p>
+
+        <div class="meter-box">
+          <div class="entry-top">
+            <strong>Affidabilità e completezza</strong>
+            <strong id="cv-pct">0%</strong>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="cv-bar"></div></div>
+          <div id="cv-msg" class="help" style="margin:0;">Compila i campi principali e i social per far crescere la percentuale.</div>
+        </div>
+
+        <form id="profile-form">
+          <label for="prof-name">Nome o sigla (senza spazi, per il tag @)</label>
+          <input id="prof-name" placeholder="Es. Giada_SV" required />
+
+          <label for="prof-role">Che realtà sei</label>
+          <select id="prof-role">
+            <option value="Volontaria singola">Volontaria singola</option>
+            <option value="Associazione ODV">Associazione ODV</option>
+            <option value="Attività locale">Attività locale del settore (no grandi catene)</option>
+          </select>
+
+          <label for="prof-area">Zona in cui operi</label>
+          <input id="prof-area" placeholder="Es. Liguria / Savona" />
+
+          <label for="prof-bio">In due righe: cosa fai</label>
+          <textarea id="prof-bio" rows="2" placeholder="Es. Seguo gatti di colonia e controlli pre-affido."></textarea>
+
+          <div class="section-divider">Canali social (sempre visibili)</div>
+          <p class="help">Servono a dare trasparenza a tutta la rete: qui restano sempre pubblici.</p>
+
+          <label for="prof-fb">Facebook (link o nome pagina)</label>
+          <input id="prof-fb" placeholder="https://www.facebook.com/..." />
+
+          <label for="prof-ig">Instagram (link o @nome)</label>
+          <input id="prof-ig" placeholder="https://www.instagram.com/..." />
+
+          <label for="prof-tt">TikTok (link o @nome)</label>
+          <input id="prof-tt" placeholder="https://www.tiktok.com/@..." />
+
+          <div class="section-divider">Contatti diretti (scegli tu se mostrarli)</div>
+          <div id="contact-reminder" class="notice-warn" style="margin-bottom:8px;">
+            La tua percentuale di buona riuscita di rete è <strong>0%</strong>. Ogni contatto diretto reso visibile aggiunge <strong>+5%</strong>.
+          </div>
+
+          <label for="prof-email">Email</label>
+          <input id="prof-email" type="email" placeholder="nome@esempio.it" />
+          <label class="check-row"><input id="vis-email" type="checkbox" /> <span>Mostra la mia email sul profilo</span></label>
+
+          <label for="prof-phone">Telefono</label>
+          <input id="prof-phone" type="tel" placeholder="Es. 333 0000000" />
+          <label class="check-row"><input id="vis-phone" type="checkbox" /> <span>Mostra il mio telefono sul profilo</span></label>
+
+          <label for="prof-address">Indirizzo o sede</label>
+          <input id="prof-address" placeholder="Es. Via Roma 10, Savona" />
+          <label class="check-row"><input id="vis-address" type="checkbox" /> <span>Mostra il mio indirizzo sul profilo</span></label>
+
+          <label for="prof-links">Link a vecchi post di esperienze (uno per riga)</label>
+          <textarea id="prof-links" rows="2" placeholder="Incolla qui link Facebook, Instagram o TikTok..."></textarea>
+
+          <div class="section-divider">Patto di rispetto, privacy e regole</div>
+          <div class="contract-scroll">
+            <p><strong>1. Veridicità e tutela degli amministratori:</strong> dichiari che i dati inseriti sono veri. Gli amministratori non rispondono di dichiarazioni false dei singoli iscritti.</p>
+            <p><strong>2. Privacy altrui:</strong> è vietato diffondere dati privati o sensibili di altre persone presenti sul portale.</p>
+            <p><strong>3. Comportamento:</strong> niente insulti, discriminazioni, pubblicità commerciale o politica.</p>
+            <p><strong>4. Divieto di screenshot:</strong> è severamente vietato fare o condividere screenshot, registrazioni schermo o fermi immagine del sito o dei profili altrui.</p>
+            <p><strong>5. Conseguenze:</strong> chi viola queste regole viene bandito subito e ogni suo profilo viene cancellato.</p>
+          </div>
+
+          <label class="check-row"><input id="acc-truth" type="checkbox" /> <span>Confermo che i dati sono veri e sollevo gli amministratori da responsabilità su mie dichiarazioni.</span></label>
+          <label class="check-row"><input id="acc-privacy" type="checkbox" /> <span>Accetto l'informativa privacy e non divulgherò dati sensibili di altri profili.</span></label>
+          <label class="check-row"><input id="acc-rules" type="checkbox" /> <span>Accetto il divieto di insulti, politica/pubblicità e il divieto assoluto di screenshot (pena bando e cancellazione).</span></label>
+
+          <label for="prof-sign">Scrivi il tuo Nome e Cognome per firmare</label>
+          <input id="prof-sign" placeholder="Es. Maria Bianchi" />
+
+          <div id="form-error" class="notice-err"></div>
+          <div id="form-ok" class="notice-ok"></div>
+          <button class="btn-main" type="submit">Accetta e salva profilo</button>
+        </form>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>Salva il tuo profilo per la versione definitiva</h2>
+          <p class="help">Finché siamo in versione di prova, i dati restano sul tuo telefono. Se crei un profilo, puoi <strong>copiare il tuo codice di backup</strong> e ricaricarlo intatto quando uscirà la versione ufficiale.</p>
+          <div class="grid-btns">
+            <button class="btn-soft" id="btn-export-backup" type="button">📋 Copia backup profili</button>
+            <button class="btn-outline" id="btn-toggle-import" type="button">📥 Importa backup</button>
+          </div>
+          <div id="backup-msg" class="notice-ok"></div>
+          <div id="import-box" class="hidden" style="margin-top:10px;">
+            <textarea id="import-text" rows="3" placeholder="Incolla qui il codice di backup salvato in precedenza..."></textarea>
+            <button class="btn-soft" id="btn-do-import" type="button" style="margin-top:8px;">Ripristina profilo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Profili presenti</h2>
+          <div id="profiles-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STAFFETTE (ANTEPRIMA) -->
+    <section id="view-staffette" class="stack hidden">
+      <div class="card">
+        <div class="entry-top">
+          <h2>🚐 Staffette e Trasporti</h2>
+          <span class="soft-tag">Anteprima dimostrativa</span>
+        </div>
+        <div class="notice-warn" style="margin-top:10px;">
+          Questa sezione mostra <strong>come potrebbe apparire</strong> il coordinamento delle tratte Sud–Nord. Non è ancora attiva con prenotazioni reali: serve a valutare se sarà utile e sostenibile coinvolgere piccoli trasportatori.
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div><span class="type-tag">Tratta esempio</span> <strong>Calabria → Liguria / Piemonte</strong></div>
+            <span class="status-ok">2 posti liberi</span>
+          </div>
+          <div class="help" style="margin:6px 0 0;">
+            <strong>Data indicativa:</strong> Domenica prossima · <strong>Tappe:</strong> Cosenza → Salerno → Roma → Genova → Savona<br />
+            <strong>Rimborso indicato:</strong> Trasparente e fisso per tratta · <strong>Trasportatore:</strong> Profilo verificato (esempio)
+          </div>
+          <button class="btn-soft" type="button" style="margin-top:8px;" onclick="alert('Anteprima dimostrativa: nella versione definitiva potrai prenotare il posto o contattare il trasportatore.')">Chiedi disponibilità (demo)</button>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div><span class="type-tag">Tratta esempio</span> <strong>Sicilia → Lombardia</strong></div>
+            <span class="status-check">1 posto libero</span>
+          </div>
+          <div class="help" style="margin:6px 0 0;">
+            <strong>Data indicativa:</strong> Prossimo fine settimana · <strong>Tappe:</strong> Catania → Napoli → Firenze → Bologna → Milano<br />
+            <strong>Rimborso indicato:</strong> Trasparente e fisso per tratta · <strong>Trasportatore:</strong> Profilo verificato (esempio)
+          </div>
+          <button class="btn-soft" type="button" style="margin-top:8px;" onclick="alert('Anteprima dimostrativa: nella versione definitiva potrai prenotare il posto o contattare il trasportatore.')">Chiedi disponibilità (demo)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ARCHIVIO BLACKLIST (ANTEPRIMA) -->
+    <section id="view-blacklist" class="stack hidden">
+      <div class="card">
+        <div class="entry-top">
+          <h2>🛡️ Archivio Blacklist</h2>
+          <span class="soft-tag">Anteprima da studiare</span>
+        </div>
+        <div class="notice-warn" style="margin-top:10px;">
+          <strong>Solo per addetti ai lavori verificati · Nessuna gogna pubblica.</strong><br />
+          I dati qui sotto sono <strong>completamente fittizi (di esempio)</strong>. Questa sezione serve a mostrarti come verrebbe organizzato l'archivio tra livello <strong>nazionale, regionale, provinciale e comunale</strong>, così puoi dirci se ha senso o cosa cambiare.
+        </div>
+
+        <div class="two-col" style="margin-top:14px;">
+          <div>
+            <label for="bl-scope">Livello di consultazione</label>
+            <select id="bl-scope">
+              <option value="all">Tutti i livelli</option>
+              <option value="Nazionale">Nazionale</option>
+              <option value="Regionale">Regionale</option>
+              <option value="Provinciale">Provinciale</option>
+              <option value="Comunale">Comunale</option>
+            </select>
+          </div>
+          <div>
+            <label for="bl-query">Cerca per zona o codice pratica</label>
+            <input id="bl-query" placeholder="Es. Savona, Calabria, PR-04..." />
+          </div>
+        </div>
+
+        <div id="bl-list" style="margin-top:16px;"></div>
+
+        <div class="section-divider">Come funzionerebbe nella versione vera</div>
+        <ul class="help" style="margin:6px 0 0 18px;padding:0;">
+          <li><strong>Nessun nome esposto al pubblico:</strong> si mostra solo un avviso sintetico e il riferimento dell'operatrice/ODV che ha inserito la nota.</li>
+          <li><strong>Contatto diretto:</strong> chi sta valutando un affido chiede i dettagli in privato a chi ha aperto la segnalazione.</li>
+          <li><strong>Collegamento futuro:</strong> predisposizione ad agganciare elenchi regionali o nazionali esistenti nel rispetto della privacy (GDPR).</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    const KEY = "unizampa_v07_data";
+    const seed = {
+      posts: [
+        {
+          id: 1,
+          author: "Rete_Liguria",
+          type: "Confronto",
+          area: "Genova",
+          title: "Cerco riscontro su pre-affido in centro",
+          body: "Qualcuno ha già collaborato con @Rete_Liguria per verifiche rapide?",
+          comments: []
+        }
+      ],
+      profiles: [
+        {
+          id: 1,
+          name: "Rete_Liguria",
+          role: "Associazione ODV",
+          area: "Liguria",
+          bio: "Supporto stalli e controlli pre-affido.",
+          socials: { facebook: "https://www.facebook.com/", instagram: "https://www.instagram.com/", tiktok: "" },
+          contacts: { email: "info@esempio.it", phone: "", address: "", showEmail: true, showPhone: false, showAddress: false },
+          links: ["https://www.facebook.com/"],
+          signedAt: "2026-12-23",
+          reviews: [{ text: "Molto chiare e disponibili.", rating: 5 }]
+        }
+      ]
+    };
+
+    const blacklistDemo = [
+      { code: "NAZ-014", level: "Nazionale", area: "Italia (rete condivisa)", status: "Segnalazione attiva (demo)", note: "Richiedere confronto diretto all'ODV referente prima di procedere con affidi." },
+      { code: "REG-028", level: "Regionale", area: "Liguria", status: "Verifica consigliata (demo)", note: "Esito pre-affido non concluso nel 2025: sentire la volontaria che ha inserito la nota." },
+      { code: "PRV-009", level: "Provinciale", area: "Provincia di Savona", status: "Attenzione (demo)", note: "Due rinunce ravvicinate in adozione: verificare situazione abitativa attuale." },
+      { code: "COM-004", level: "Comunale", area: "Comune di esempio (CS)", status: "Nota riservata (demo)", note: "Contattare la referente locale per riscontro storico prima dello stallo." }
+    ];
+
+    let data = JSON.parse(localStorage.getItem(KEY) || "null") || seed;
+    const saveData = () => localStorage.setItem(KEY, JSON.stringify(data));
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const linkifyMentions = s => esc(s).replace(/@([A-Za-z0-9_]+)/g, '<span class="mention">@$1</span>');
+
+    function fixSocial(kind, val) {
+      const v = (val || "").trim();
+      if (!v) return "";
+      if (/^https?:\/\//i.test(v)) return v;
+      const clean = v.replace(/^@+/, "");
+      if (kind === "fb") return "https://www.facebook.com/" + clean;
+      if (kind === "ig") return "https://www.instagram.com/" + clean;
+      if (kind === "tt") return "https://www.tiktok.com/@" + clean;
+      return v;
+    }
+
+    function computeScore(p) {
+      let n = 0;
+      if (p.name) n += 15;
+      if (p.role) n += 10;
+      if (p.area) n += 10;
+      if (p.bio && p.bio.length > 8) n += 15;
+      const s = p.socials || {};
+      const socialCount = [s.facebook, s.instagram, s.tiktok].filter(Boolean).length;
+      if (socialCount >= 1) n += 15;
+      if (socialCount >= 2) n += 10;
+      if (p.links && p.links.length) n += 10;
+      const c = p.contacts || {};
+      if (c.email && c.showEmail) n += 5;
+      if (c.phone && c.showPhone) n += 5;
+      if (c.address && c.showAddress) n += 5;
+      return Math.min(100, n);
+    }
+
+    function readDraftProfile() {
+      return {
+        name: document.getElementById("prof-name").value.trim(),
+        role: document.getElementById("prof-role").value,
+        area: document.getElementById("prof-area").value.trim(),
+        bio: document.getElementById("prof-bio").value.trim(),
+        socials: {
+          facebook: fixSocial("fb", document.getElementById("prof-fb").value),
+          instagram: fixSocial("ig", document.getElementById("prof-ig").value),
+          tiktok: fixSocial("tt", document.getElementById("prof-tt").value)
+        },
+        contacts: {
+          email: document.getElementById("prof-email").value.trim(),
+          phone: document.getElementById("prof-phone").value.trim(),
+          address: document.getElementById("prof-address").value.trim(),
+          showEmail: document.getElementById("vis-email").checked,
+          showPhone: document.getElementById("vis-phone").checked,
+          showAddress: document.getElementById("vis-address").checked
+        },
+        links: document.getElementById("prof-links").value.split("\n").map(x => x.trim()).filter(Boolean)
+      };
+    }
+
+    function refreshMeter() {
+      const pct = computeScore(readDraftProfile());
+      document.getElementById("cv-pct").textContent = pct + "%";
+      document.getElementById("cv-bar").style.width = pct + "%";
+      document.getElementById("cv-msg").textContent = pct >= 80
+        ? "Ottimo profilo: le altre volontarie possono conoscerti e sostenerti facilmente."
+        : "Aggiungi social pubblici e link alle esperienze per far crescere la fiducia.";
+      document.getElementById("contact-reminder").innerHTML =
+        `La tua percentuale di buona riuscita di rete è <strong>${pct}%</strong>. Ogni contatto diretto reso visibile aggiunge <strong>+5%</strong>.`;
+    }
+
+    document.querySelectorAll("button.nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.view;
+        ["bacheca", "profili", "staffette", "blacklist"].forEach(v => {
+          document.getElementById("view-" + v).classList.toggle("hidden", v !== target);
+        });
+      });
+    });
+
+    function socialHtml(s) {
+      s = s || {};
+      const out = [];
+      if (s.facebook) out.push(`<a class="social-link" href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>`);
+      if (s.instagram) out.push(`<a class="social-link" href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`);
+      if (s.tiktok) out.push(`<a class="social-link" href="${esc(s.tiktok)}" target="_blank" rel="noopener">TikTok</a>`);
+      return out.length ? out.join("") : `<span class="help">Nessun social inserito</span>`;
+    }
+
+    function contactHtml(c) {
+      c = c || {};
+      const rows = [];
+      if (c.email && c.showEmail) rows.push(`<div>Email: <strong>${esc(c.email)}</strong></div>`);
+      if (c.phone && c.showPhone) rows.push(`<div>Telefono: <strong>${esc(c.phone)}</strong></div>`);
+      if (c.address && c.showAddress) rows.push(`<div>Indirizzo: <strong>${esc(c.address)}</strong></div>`);
+      if (!rows.length) return `<div class="help" style="margin:6px 0 0;">Contatti diretti riservati: usa i social o la bacheca.</div>`;
+      return `<div class="contact-card">${rows.join("")}</div>`;
+    }
+
+    function renderAuthors() {
+      const sel = document.getElementById("post-author");
+      sel.innerHTML = data.profiles.map(p => `<option value="${esc(p.name)}">@${esc(p.name)} (${esc(p.role)})</option>`).join("");
+    }
+
+    function renderPosts() {
+      const f = document.getElementById("filter-type").value;
+      const box = document.getElementById("posts-list");
+      const list = data.posts.filter(p => f === "all" || p.type === f);
+      if (!list.length) {
+        box.innerHTML = `<p class="help">Nessun avviso in questa categoria.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(p => {
+        const prof = data.profiles.find(x => x.name === p.author);
+        return `
+          <div class="entry">
+            <div class="entry-top">
+              <div><span class="type-tag">${esc(p.type)}</span> <strong>@${esc(p.author)}</strong></div>
+              <span class="help" style="margin:0;">${esc(p.area)}</span>
+            </div>
+            ${prof ? `<div>${socialHtml(prof.socials)}</div>` : ""}
+            <div style="margin-top:8px;"><strong>${linkifyMentions(p.title)}</strong></div>
+            ${p.body ? `<div class="help" style="margin:4px 0 0;">${linkifyMentions(p.body)}</div>` : ""}
+            ${(p.comments || []).map(c => `<div class="reply-box">${linkifyMentions(c)}</div>`).join("")}
+            <div class="inline-form">
+              <input data-reply-in="${p.id}" placeholder="Rispondi o cita @nome..." />
+              <button class="btn-soft" data-reply-btn="${p.id}">Rispondi</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-reply-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.replyBtn);
+          const inp = box.querySelector(`[data-reply-in="${id}"]`);
+          const txt = inp.value.trim();
+          if (!txt) return;
+          const post = data.posts.find(x => x.id === id);
+          post.comments.push(txt);
+          saveData();
+          renderPosts();
+        });
+      });
+    }
+
+    function renderProfiles() {
+      const box = document.getElementById("profiles-list");
+      box.innerHTML = data.profiles.map(p => {
+        const pct = computeScore(p);
+        const links = (p.links || []).map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join("");
+        const revs = (p.reviews || []).map(r => `<div class="reply-box">🤍 ${r.rating}/5 — ${esc(r.text)}</div>`).join("");
+        return `
+          <div class="entry">
+            <div class="entry-top">
+              <div><strong>@${esc(p.name)}</strong> <span class="type-tag">${esc(p.role)}</span></div>
+              <span class="soft-tag">Rete ${pct}%</span>
+            </div>
+            <div class="help" style="margin:4px 0 0;">${esc(p.area || "")}${p.bio ? " · " + esc(p.bio) : ""}</div>
+            ${p.signedAt ? `<div class="help" style="margin:2px 0 0;font-size:0.84rem;">Patto e privacy accettati il ${esc(p.signedAt)}</div>` : ""}
+            <div>${socialHtml(p.socials)}</div>
+            ${contactHtml(p.contacts)}
+            ${links ? `<ul class="help" style="margin:8px 0 0 18px;padding:0;">${links}</ul>` : ""}
+            <div style="margin-top:10px;">
+              <strong>Recensioni (${(p.reviews || []).length})</strong>
+              ${revs || `<div class="help" style="margin:4px 0 0;">Nessuna recensione ancora.</div>`}
+              <div class="inline-form">
+                <input data-rev-in="${p.id}" placeholder="Lascia una recensione..." />
+                <button class="btn-soft" data-rev-btn="${p.id}">Aggiungi</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-rev-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.revBtn);
+          const inp = box.querySelector(`[data-rev-in="${id}"]`);
+          const txt = inp.value.trim();
+          if (!txt) return;
+          const prof = data.profiles.find(x => x.id === id);
+          prof.reviews.push({ text: txt, rating: 5 });
+          saveData();
+          renderProfiles();
+        });
+      });
+    }
+
+    function renderBlacklist() {
+      const scope = document.getElementById("bl-scope").value;
+      const q = document.getElementById("bl-query").value.trim().toLowerCase();
+      const box = document.getElementById("bl-list");
+      const filtered = blacklistDemo.filter(item => {
+        const matchScope = scope === "all" || item.level === scope;
+        const matchQ = !q || (item.code + " " + item.area + " " + item.note).toLowerCase().includes(q);
+        return matchScope && matchQ;
+      });
+      if (!filtered.length) {
+        box.innerHTML = `<p class="help">Nessuna scheda di esempio trovata per questa ricerca.</p>`;
+        return;
+      }
+      box.innerHTML = filtered.map(item => `
+        <div class="entry">
+          <div class="entry-top">
+            <div><span class="type-tag">${esc(item.level)}</span> <strong>${esc(item.code)}</strong></div>
+            <span class="${item.level === 'Nazionale' ? 'status-alert' : 'status-check'}">${esc(item.status)}</span>
+          </div>
+          <div class="help" style="margin:6px 0 0;"><strong>Zona:</strong> ${esc(item.area)}<br />${esc(item.note)}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btn-export-backup").addEventListener("click", () => {
+      const payload = JSON.stringify({ version: "0.7", profiles: data.profiles });
+      const msg = document.getElementById("backup-msg");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => {
+          msg.style.display = "block";
+          msg.textContent = "Backup copiato! Salvalo in una nota o su WhatsApp a te stessa per importarlo nella versione definitiva.";
+        }).catch(() => {
+          prompt("Copia questo codice di backup:", payload);
+        });
+      } else {
+        prompt("Copia questo codice di backup:", payload);
+      }
+    });
+
+    document.getElementById("btn-toggle-import").addEventListener("click", () => {
+      document.getElementById("import-box").classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-do-import").addEventListener("click", () => {
+      const raw = document.getElementById("import-text").value.trim();
+      const msg = document.getElementById("backup-msg");
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.profiles) && parsed.profiles.length) {
+          parsed.profiles.forEach(p => {
+            const idx = data.profiles.findIndex(x => x.name.toLowerCase() === (p.name || "").toLowerCase());
+            if (idx >= 0) data.profiles[idx] = p;
+            else data.profiles.unshift(p);
+          });
+          saveData();
+          renderAuthors();
+          renderProfiles();
+          renderPosts();
+          msg.style.display = "block";
+          msg.textContent = "Profili importati correttamente!";
+          document.getElementById("import-text").value = "";
+          document.getElementById("import-box").classList.add("hidden");
+        }
+      } catch (err) {
+        alert("Codice non valido. Controlla di aver copiato tutto il testo del backup.");
+      }
+    });
+
+    document.getElementById("post-form").addEventListener("submit", e => {
+      e.preventDefault();
+      data.posts.unshift({
+        id: Date.now(),
+        author: document.getElementById("post-author").value,
+        type: document.getElementById("post-type").value,
+        area: document.getElementById("post-area").value.trim(),
+        title: document.getElementById("post-title").value.trim(),
+        body: document.getElementById("post-body").value.trim(),
+        comments: []
+      });
+      saveData();
+      e.target.reset();
+      renderPosts();
+    });
+
+    document.getElementById("profile-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const err = document.getElementById("form-error");
+      const ok = document.getElementById("form-ok");
+      const ok1 = document.getElementById("acc-truth").checked;
+      const ok2 = document.getElementById("acc-privacy").checked;
+      const ok3 = document.getElementById("acc-rules").checked;
+      const sign = document.getElementById("prof-sign").value.trim();
+
+      if (!ok1 || !ok2 || !ok3 || sign.length < 3) {
+        err.style.display = "block";
+        ok.style.display = "none";
+        err.textContent = "Per salvare il profilo spunta tutte e tre le caselle del patto e scrivi Nome e Cognome.";
+        return;
+      }
+      err.style.display = "none";
+
+      const draft = readDraftProfile();
+      const cleanName = draft.name.replace(/^@+/, "").replace(/\s+/g, "_") || "Volontaria";
+      const idx = data.profiles.findIndex(x => x.name.toLowerCase() === cleanName.toLowerCase());
+      const profileObj = {
+        id: idx >= 0 ? data.profiles[idx].id : Date.now(),
+        name: cleanName,
+        role: draft.role,
+        area: draft.area,
+        bio: draft.bio,
+        socials: draft.socials,
+        contacts: draft.contacts,
+        links: draft.links,
+        signedAt: new Date().toISOString().slice(0, 10),
+        signature: sign,
+        reviews: idx >= 0 ? data.profiles[idx].reviews : []
+      };
+      if (idx >= 0) data.profiles[idx] = profileObj;
+      else data.profiles.unshift(profileObj);
+
+      saveData();
+      e.target.reset();
+      refreshMeter();
+      renderAuthors();
+      renderProfiles();
+      renderPosts();
+      ok.style.display = "block";
+      ok.textContent = "Profilo salvato! Se vuoi tenerlo per la versione ufficiale, clicca «Copia backup profili» qui sopra.";
+    });
+
+    [
+      "prof-name","prof-role","prof-area","prof-bio","prof-fb","prof-ig","prof-tt",
+      "prof-email","prof-phone","prof-address","vis-email","vis-phone","vis-address","prof-links"
+    ].forEach(id => {
+      document.getElementById(id).addEventListener("input", refreshMeter);
+      document.getElementById(id).addEventListener("change", refreshMeter);
+    });
+
+    document.getElementById("filter-type").addEventListener("change", renderPosts);
+    document.getElementById("bl-scope").addEventListener("change", renderBlacklist);
+    document.getElementById("bl-query").addEventListener("input", renderBlacklist);
+
+    refreshMeter();
+    renderAuthors();
+    renderPosts();
+    renderProfiles();
+    renderBlacklist();
+  </script>
+</body>
+</html>
